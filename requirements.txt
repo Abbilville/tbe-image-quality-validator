@@ -1,0 +1,7 @@
+opencv-python
+numpy
+Pillow
+piexif
+scikit-image
+tqdm
+PyYAML
