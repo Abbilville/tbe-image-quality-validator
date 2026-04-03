@@ -1,0 +1,35 @@
+exposure:
+  min: -0.7
+  max: 0.2
+
+iso:
+  ideal_max: 200
+  absolute_max: 400
+
+shutter_speed:
+  min_fraction: 500    # artinya 1/500
+  ideal_fraction: 800  # artinya 1/800
+
+white_balance:
+  min_kelvin: 5200
+  max_kelvin: 6500
+
+brightness:            # skala intensitas 0-255
+  min_mean: 40         # di bawah ini = terlalu gelap
+  max_mean: 220        # di atas ini = terlalu terang
+
+sharpness:
+  min_laplacian: 100   # variance laplacian, di bawah ini = blur
+
+noise:
+  max_std: 25          # std dev channel, di atas ini = terlalu noise
+
+scoring:
+  weights:
+    exposure: 15
+    iso: 10
+    shutter_speed: 20
+    white_balance: 10
+    brightness: 15
+    sharpness: 20
+    noise: 10
