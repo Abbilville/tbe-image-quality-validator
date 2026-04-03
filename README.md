@@ -2,13 +2,14 @@
 
 Image Quality Validator adalah quality gate untuk memastikan gambar drone konsisten dan layak dipakai sebagai input AI.
 
-This project validates one image at a time, then returns structured JSON output with:
-- final status: `VALID` / `INVALID`
-- quality score: `0-100`
-- failure reasons (if any)
+Project ini memvalidasi input suatu gambar, kemudian mengembalikan output JSON terstruktur:
+- status: `VALID` / `INVALID`
+- nama file
 - output path hasil copy file
+- score: `0-100`
+- invalid reasons (jika ada)
 
-## Scope (Current)
+## Scope (Untuk Sekarang)
 
 - Single image validation mode
 - Metadata checks (EXIF-based)
@@ -45,14 +46,15 @@ image-quality-validator/
 
 ## Validation Parameters
 
-Validator yang dijalankan pada mode saat ini:
-- Exposure
-- ISO
-- Shutter speed
-- White balance
-- Brightness
-- Sharpness
-- Noise level
+Validator yang dijalankan:
+- Exposure (Pencahayaan)
+- ISO (Noise Control)
+- Shutter Speed (Ketajaman) 
+- White Balance (Konsistensi Warna)
+- Brightness & Histogram
+- Sharpness (Ketajaman Gambar)
+- Noise Level
+- Consistency
 
 Catatan:
 - `consistency.py` disiapkan untuk analisa antar gambar (batch), namun belum dipakai di mode single image.
@@ -108,8 +110,6 @@ Rules:
 CLI mengembalikan exit code berikut:
 - `0` jika hasil akhir `VALID`
 - `1` jika hasil akhir `INVALID`
-
-This makes the tool ready to be used as a gate in automation pipelines.
 
 ## Configuration
 
