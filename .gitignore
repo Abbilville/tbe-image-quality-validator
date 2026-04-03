@@ -27,11 +27,9 @@ ENV/
 
 # Output & Logs
 outputs/
-logs/
-reports/
-data/invalid_images/
-!data/invalid_images/.gitkeep
-!data/sample_images/.gitkeep
+data/
+invalid_images/
+valid_images/
 
 # OS
 .DS_Store
