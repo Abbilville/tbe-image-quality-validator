@@ -117,8 +117,8 @@ Semua threshold dan bobot scoring diatur pada file `config.yaml`.
 
 Dapat menyesuaikan:
 - min/max exposure
-- max ISO
+- ideal/max ISO
 - min shutter speed fraction
 - white balance range
-- brightness, sharpness, noise threshold
+- brightness mean, histogram tail threshold, sharpness, noise threshold
 - scoring weights per validator
