@@ -17,6 +17,10 @@ white_balance:
 brightness:            # skala intensitas 0-255
   min_mean: 40         # di bawah ini = terlalu gelap
   max_mean: 220        # di atas ini = terlalu terang
+  histogram_dark_threshold: 40   # pixel <= nilai ini dihitung sebagai area gelap ekstrem
+  histogram_bright_threshold: 215 # pixel >= nilai ini dihitung sebagai area terang ekstrem
+  max_dark_ratio: 0.55           # jika mayoritas histogram menumpuk di kiri, invalid
+  max_bright_ratio: 0.55         # jika mayoritas histogram menumpuk di kanan, invalid
 
 sharpness:
   min_laplacian: 100   # variance laplacian, di bawah ini = blur
