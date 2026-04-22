@@ -1,124 +1,140 @@
-# Image Quality Validator (Drone Imagery)
+# Image Quality Validator (C++)
 
-Image Quality Validator adalah quality gate untuk memastikan gambar drone konsisten dan layak dipakai sebagai input AI.
+Image Quality Validator sekarang sudah diimplementasikan penuh menggunakan C++ dan dibuild dengan CMake.
 
-Project ini memvalidasi input suatu gambar, kemudian mengembalikan output JSON terstruktur:
-- status: `VALID` / `INVALID`
-- nama file
-- output path hasil copy file
-- score: `0-100`
-- invalid reasons (jika ada)
-
-## Scope (Untuk Sekarang)
-
-- Single image validation mode
-- Metadata checks (EXIF-based)
-- Visual checks (brightness, sharpness, noise)
-- File routing by status:
-	- `VALID`   -> `./valid_images/`
-	- `INVALID` -> `./invalid_images/`
+Tool ini melakukan validasi kualitas foto drone dan mengembalikan JSON output:
+- `status`: `VALID` / `INVALID`
+- `file_name`
+- `output_path`
+- `score`: `0-100`
+- `reasons`: daftar alasan invalid
 
 ## Project Structure
 
 ```text
 image-quality-validator/
-|-- main.py
-|-- validator.py
-|-- config.py
+|-- CMakeLists.txt
 |-- config.yaml
-|-- models.py
-|-- utils/
-|   |-- __init__.py
-|   |-- metadata.py
-|   |-- scorer.py
-|   |-- file_handler.py
-|-- validators/
-|   |-- __init__.py
-|   |-- exposure.py
-|   |-- iso.py
-|   |-- shutter_speed.py
-|   |-- white_balance.py
-|   |-- brightness.py
-|   |-- sharpness.py
-|   |-- noise_level.py
-|   |-- consistency.py
+|-- include/
+|   `-- iqv/
+|       |-- config.h
+|       |-- consistency.h
+|       |-- file_handler.h
+|       |-- metadata.h
+|       |-- models.h
+|       |-- scorer.h
+|       |-- validator.h
+|       `-- validators.h
+|-- src/
+|   |-- config.cpp
+|   |-- consistency.cpp
+|   |-- file_handler.cpp
+|   |-- main.cpp
+|   |-- metadata.cpp
+|   |-- models.cpp
+|   |-- scorer.cpp
+|   |-- validator.cpp
+|   `-- validators.cpp
+|-- data/
+|-- invalid_images/
+`-- valid_images/
 ```
 
-## Validation Parameters
+## Install Dependencies (Windows)
 
-Validator yang dijalankan:
-- Exposure (Pencahayaan)
-- ISO (Noise Control)
-- Shutter Speed (Ketajaman) 
-- White Balance (Konsistensi Warna)
-- Brightness & Histogram
-- Sharpness (Ketajaman Gambar)
-- Noise Level
-- Consistency
+Dependency yang dibutuhkan:
+- OpenCV
+- Exiv2
+- yaml-cpp
 
-Catatan:
-- `consistency.py` disiapkan untuk analisa antar gambar (batch), namun belum dipakai di mode single image.
+### Menggunakan vcpkg
 
-## Installation
-
-```bash
-pip install -r requirements.txt
-```
-
-## Usage (Single Image)
-
-```bash
-python main.py path/to/image.jpg
-```
-
-Contoh Windows:
+1. Install vcpkg (jika belum)
 
 ```powershell
-python main.py "C:\data\drone\DJI_20260326162909_0031_D.jpeg"
+git clone https://github.com/microsoft/vcpkg C:\vcpkg
+C:\vcpkg\bootstrap-vcpkg.bat
 ```
+
+2. Install libraries
+
+```powershell
+C:\vcpkg\vcpkg.exe install opencv4 exiv2 yaml-cpp --triplet x64-windows
+```
+
+3. Configure project with vcpkg toolchain
+
+```powershell
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows
+cmake --build build --config Release
+```
+
+### If OpenCV Not Found
+
+Jika masih muncul error OpenCVConfig.cmake not found, set CMAKE_PREFIX_PATH atau OpenCV_DIR ke folder instalasi OpenCV.
+Contoh:
+
+```powershell
+cmake -S . -B build -DCMAKE_PREFIX_PATH="C:/path/to/opencv/build;C:/path/to/exiv2;C:/path/to/yaml-cpp"
+```
+
+Penting untuk vcpkg:
+- Jangan arahkan CMAKE_PREFIX_PATH ke C:/vcpkg/packages/... karena itu tidak selalu membawa dependency transitif (contoh: Protobuf dari OpenCV).
+- Gunakan CMAKE_TOOLCHAIN_FILE dari vcpkg sebagai cara utama agar semua dependency transitif otomatis ter-resolve.
+
+## Build (CMake)
+
+```powershell
+cmake -S . -B build
+cmake --build build --config Release
+```
+
+Catatan:
+- Jika pakai vcpkg atau Conan, gunakan command configure dari section install dependencies di atas.
+
+## Usage
+
+```powershell
+.\build\Release\image-quality-validator "C:\path\to\image.jpg"
+```
+
+Optional config path:
+
+```powershell
+.\build\Release\image-quality-validator "C:\path\to\image.jpg" --config "C:\path\to\config.yaml"
+```
+
+## Validation Scope
+
+Validator yang dijalankan:
+- Exposure
+- ISO
+- Shutter Speed
+- White Balance
+- Brightness + Histogram
+- Sharpness (Laplacian variance)
+- Noise Level (channel standard deviation)
+
+`consistency` validator tetap tersedia untuk batch analysis, tapi belum dipanggil pada single-image flow.
 
 ## Output Example
 
 ```json
 {
-	"status": "INVALID",
-	"file_name": "DJI_20260326162909_0031_D.jpeg",
-	"output_path": "invalid_images/DJI_20260326162909_0031_D.jpeg",
-	"score": 62,
-	"reasons": [
-		"ISO too high",
-		"Image too dark",
-		"Motion blur detected"
-	]
+  "status": "INVALID",
+  "file_name": "DJI_20260326162909_0031_D.jpeg",
+  "output_path": "invalid_images/DJI_20260326162909_0031_D.jpeg",
+  "score": 62,
+  "reasons": [
+    "ISO too high",
+    "Image too dark",
+    "Motion blur detected"
+  ]
 }
 ```
 
-## File Handling Rules
+## Exit Code
 
-Sesuai requirement, sistem menggunakan `copy` (bukan `move`) agar file asli tetap aman.
-
-Rules:
-- Folder tujuan dibuat otomatis jika belum ada.
-- Nama file dipertahankan.
-- Jika file sudah ada, sistem menambahkan suffix otomatis:
-	- `DJI_xxx_001.jpeg`
-	- `DJI_xxx_001_1.jpeg`
-	- `DJI_xxx_001_2.jpeg`
-
-## Exit Code Behavior
-
-CLI mengembalikan exit code berikut:
-- `0` jika hasil akhir `VALID`
-- `1` jika hasil akhir `INVALID`
-
-## Configuration
-
-Semua threshold dan bobot scoring diatur pada file `config.yaml`.
-
-Dapat menyesuaikan:
-- min/max exposure
-- ideal/max ISO
-- min shutter speed fraction
-- white balance range
-- brightness mean, histogram tail threshold, sharpness, noise threshold
-- scoring weights per validator
+- `0` jika `VALID`
+- `1` jika `INVALID`
+- `2` jika argument CLI tidak valid

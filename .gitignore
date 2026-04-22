@@ -9,6 +9,18 @@ dist/
 *.egg-info/
 .eggs/
 
+# CMake / C++ Build
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+Makefile
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exe
+
 # Virtual Environment
 .venv/
 venv/
